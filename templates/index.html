@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Processing Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .main-section {
+            padding: 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .intro p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .process-list {
+            list-style: none;
+            text-align: left;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .process-list li {
+            padding: 10px 0;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .upload-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .file-upload-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px dashed #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-box:hover {
+            border-color: #667eea;
+            background: #f0f0f0;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-input-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            background: white;
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 150px;
+        }
+
+        .file-input-label:hover {
+            background: #f8f9fa;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            text-align: center;
+        }
+
+        .upload-text strong {
+            display: block;
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .upload-text span {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .file-name {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            color: #2e7d32;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .file-name.show {
+            display: block;
+        }
+
+        .action-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-large {
+            padding: 18px 50px;
+            font-size: 1.3em;
+            border-radius: 15px;
+        }
+
+        .progress-steps {
+            margin-top: 20px;
+            text-align: left;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .progress-step {
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.complete {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .progress-step.processing {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .stats {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 8px;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .stats-item:last-child {
+            border-bottom: none;
+        }
+
+        .download-btn {
+            margin-top: 15px;
+            display: inline-block;
+            padding: 12px 30px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Excel Processing Application</h1>
+            <p>Upload 2 Files → Get 1 Complete Report with Sales & Quantity Data</p>
+        </div>
+
+        <div class="content">
+            <!-- Main Processing Section -->
+            <div class="main-section">
+                <div class="intro">
+                    <h2>🚀 Complete Excel Processing Pipeline</h2>
+                    <p>Upload your Journey and RDS files, and we'll handle everything automatically:</p>
+                    <ul class="process-list">
+                        <li>✅ Filter Journey file (remove RMM, MAC, CDS, MAG, Zinio)</li>
+                        <li>✅ Create Journey pivot table</li>
+                        <li>✅ Create RDS pivot table (campaigns starting with 'ej')</li>
+                        <li>✅ Merge data and add sales & quantity</li>
+                        <li>✅ Remove empty campaigns</li>
+                    </ul>
+                    <p class="highlight">📥 Upload 2 files → 📊 Get 1 final report!</p>
+                </div>
+
+                <div class="upload-section">
+                    <div class="file-upload-box">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="journey-file" accept=".xlsx,.xls">
+                            <label for="journey-file" class="file-input-label">
+                                <div class="upload-icon">📧</div>
+                                <div class="upload-text">
+                                    <strong>Journey File</strong>
+                                    <span>Click to upload Excel file</span>
+                                </div>
+                            </label>
+                            <div class="file-name" id="journey-file-name"></div>
+                        </div>
+                    </div>
+
+                    <div class="file-upload-box">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="rds-file" accept=".xlsx,.xls,.csv">
+                            <label for="rds-file" class="file-input-label">
+                                <div class="upload-icon">💰</div>
+                                <div class="upload-text">
+                                    <strong>RDS File</strong>
+                                    <span>Click to upload CSV or Excel file</span>
+                                </div>
+                            </label>
+                            <div class="file-name" id="rds-file-name"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-section">
+                    <button class="btn btn-primary btn-large" onclick="processAllFiles()" id="btn-process-all">
+                        🚀 Process Files & Generate Report
+                    </button>
+                </div>
+
+                <div class="loading" id="loading-all">
+                    <div class="spinner"></div>
+                    <p id="loading-message">Processing your files...</p>
+                    <div class="progress-steps" id="progress-steps"></div>
+                </div>
+
+                <div class="result" id="result-all"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2025 Excel Processing Application | Built with Flask & Python</p>
+        </div>
+    </div>
+
+    <script>
+        // Show selected file name
+        document.getElementById('journey-file').addEventListener('change', function(e) {
+            const nameDiv = document.getElementById('journey-file-name');
+            if (this.files.length > 0) {
+                nameDiv.textContent = '✓ ' + this.files[0].name;
+                nameDiv.classList.add('show');
+            } else {
+                nameDiv.textContent = '';
+                nameDiv.classList.remove('show');
+            }
+        });
+
+        document.getElementById('rds-file').addEventListener('change', function(e) {
+            const nameDiv = document.getElementById('rds-file-name');
+            if (this.files.length > 0) {
+                nameDiv.textContent = '✓ ' + this.files[0].name;
+                nameDiv.classList.add('show');
+            } else {
+                nameDiv.textContent = '';
+                nameDiv.classList.remove('show');
+            }
+        });
+
+        function processAllFiles() {
+            const journeyFile = document.getElementById('journey-file').files[0];
+            const rdsFile = document.getElementById('rds-file').files[0];
+
+            if (!journeyFile || !rdsFile) {
+                alert('Please select both Journey and RDS files!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('journey_file', journeyFile);
+            formData.append('rds_file', rdsFile);
+
+            document.getElementById('btn-process-all').disabled = true;
+            document.getElementById('loading-all').style.display = 'block';
+            document.getElementById('result-all').style.display = 'none';
+            document.getElementById('progress-steps').innerHTML = '';
+
+            fetch('/process-all', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('btn-process-all').disabled = false;
+                document.getElementById('loading-all').style.display = 'none';
+
+                const resultDiv = document.getElementById('result-all');
+                resultDiv.style.display = 'block';
+
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    let html = '<h3>✓ ' + data.message + '</h3>';
+
+                    // Show processing steps
+                    if (data.steps) {
+                        html += '<div class="stats"><h4>Processing Steps:</h4>';
+                        data.steps.forEach(step => {
+                            html += `<div class="stats-item">
+                                <span>Step ${step.step}: ${step.name}</span>
+                                <strong>✓ ${step.details}</strong>
+                            </div>`;
+                        });
+                        html += '</div>';
+                    }
+
+                    // Show final statistics
+                    if (data.stats) {
+                        html += '<div class="stats"><h4>Final Statistics:</h4>';
+                        html += `<div class="stats-item"><span>Journey Original Rows:</span><strong>${data.stats.journey_original_rows}</strong></div>`;
+                        html += `<div class="stats-item"><span>Journey Filtered Rows:</span><strong>${data.stats.journey_filtered_rows}</strong></div>`;
+                        html += `<div class="stats-item"><span>Rows Removed:</span><strong>${data.stats.journey_removed_rows}</strong></div>`;
+                        html += `<div class="stats-item"><span>Unique Email Campaigns:</span><strong>${data.stats.journey_unique_campaigns}</strong></div>`;
+                        html += `<div class="stats-item"><span>RDS Campaigns (starting with 'ej'):</span><strong>${data.stats.rds_campaigns_with_ej}</strong></div>`;
+                        html += `<div class="stats-item"><span>Matched Campaigns:</span><strong>${data.stats.matched_campaigns}</strong></div>`;
+                        html += `<div class="stats-item"><span>Final Rows with Sales Data:</span><strong style="color: #28a745; font-size: 1.2em;">${data.stats.final_rows}</strong></div>`;
+                        html += '</div>';
+                    }
+
+                    html += `<a href="${data.download_url}" class="download-btn">⬇️ Download Final Report (${data.filename})</a>`;
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = '<strong>✗ Error:</strong> ' + data.error;
+                }
+            })
+            .catch(error => {
+                document.getElementById('btn-process-all').disabled = false;
+                document.getElementById('loading-all').style.display = 'none';
+
+                const resultDiv = document.getElementById('result-all');
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>✗ Error:</strong> ' + error.message;
+            });
+        }
+    </script>
+</body>
+</html>
+
